@@ -87,5 +87,3 @@ This uses:
 - Booking endpoint enforces transactional checks to avoid double-booking.
 - Ticket QR uploads to Cloud Storage when bucket env is set.
 - Pub/Sub and BigQuery writes are best-effort and do not block booking confirmation.
-# CRUD-cloud
-# CRUD-cloud
