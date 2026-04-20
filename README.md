@@ -1,36 +1,89 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Night Owl Cinema (Next.js + GCP)
 
-## Getting Started
+A cinema ticket booking demo built with a single Next.js app (frontend + backend) and Google Cloud services.
 
-First, run the development server:
+## Included GCP services
+
+- Cloud Run
+- Cloud SQL (PostgreSQL)
+- Cloud Storage
+- Pub/Sub
+- BigQuery
+- Secret Manager
+- Artifact Registry
+- Cloud Build
+- Cloud Logging / Monitoring
+
+## Tech stack
+
+- Next.js App Router (v16)
+- TypeScript + Tailwind CSS v4
+- Prisma + PostgreSQL
+- Zod validation
+
+## Local setup
+
+1. Install deps
+
+```bash
+npm install
+```
+
+2. Set environment variables in `.env`
+
+```bash
+DATABASE_URL="postgresql://cinema_user:YOUR_PASSWORD@localhost:5432/cinema_db?schema=public"
+APP_SECRET="your-local-secret"
+GCP_PROJECT_ID="crud-493813"
+GCP_BUCKET_NAME="crud-493813-cinema-assets"
+GCP_PUBSUB_TOPIC="booking-events"
+GCP_BIGQUERY_DATASET="cinema_analytics"
+```
+
+3. Create schema and seed data
+
+```bash
+npm run db:generate
+npm run db:migrate -- --name init
+npm run db:seed
+```
+
+4. Run app
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Visit `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Core routes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `/` movie listing + showtimes
+- `/shows/[showId]` seat selection + mock checkout
+- `/bookings/[code]` booking confirmation
+- `/admin` lightweight operations dashboard
 
-## Learn More
+## API routes
 
-To learn more about Next.js, take a look at the following resources:
+- `GET /api/shows/[showId]` show and seat state
+- `POST /api/shows/[showId]/locks` seat lock flow
+- `POST /api/bookings` transactional booking + mock payment + ticket QR
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy to Cloud Run (manual)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+gcloud builds submit --config cloudbuild.yaml
+```
 
-## Deploy on Vercel
+This uses:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Docker image path: `asia-south1-docker.pkg.dev/$PROJECT_ID/cinema-repo/night-owl-cinema:$COMMIT_SHA`
+- Cloud Run service: `night-owl-cinema`
+- Service account: `cinema-app-sa@$PROJECT_ID.iam.gserviceaccount.com`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Notes
+
+- Seat locking is time-based (5 minutes) using `show_seat_status`.
+- Booking endpoint enforces transactional checks to avoid double-booking.
+- Ticket QR uploads to Cloud Storage when bucket env is set.
+- Pub/Sub and BigQuery writes are best-effort and do not block booking confirmation.

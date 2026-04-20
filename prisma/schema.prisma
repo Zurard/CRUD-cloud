@@ -1,0 +1,146 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SeatState {
+  AVAILABLE
+  LOCKED
+  BOOKED
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model Movie {
+  id          String   @id @default(cuid())
+  title       String
+  durationMin Int
+  language    String
+  genre       String
+  rating      String
+  posterPath  String?
+  synopsis    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  shows       Show[]
+}
+
+model Screen {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  seats     Seat[]
+  shows     Show[]
+}
+
+model Seat {
+  id         String           @id @default(cuid())
+  screenId   String
+  rowLabel   String
+  seatNumber Int
+  category   String
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  screen     Screen           @relation(fields: [screenId], references: [id], onDelete: Cascade)
+  showStates ShowSeatStatus[]
+  bookingRef BookingSeat[]
+
+  @@unique([screenId, rowLabel, seatNumber])
+}
+
+model Show {
+  id         String           @id @default(cuid())
+  movieId    String
+  screenId   String
+  startAt    DateTime
+  endAt      DateTime
+  basePrice  Int
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  movie      Movie            @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  screen     Screen           @relation(fields: [screenId], references: [id], onDelete: Cascade)
+  seatStates ShowSeatStatus[]
+  bookings   Booking[]
+
+  @@index([startAt])
+}
+
+model ShowSeatStatus {
+  id         String    @id @default(cuid())
+  showId     String
+  seatId     String
+  state      SeatState @default(AVAILABLE)
+  lockedBy   String?
+  lockedAt   DateTime?
+  lockedUntil DateTime?
+  bookingId  String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  show       Show      @relation(fields: [showId], references: [id], onDelete: Cascade)
+  seat       Seat      @relation(fields: [seatId], references: [id], onDelete: Cascade)
+  booking    Booking?  @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+
+  @@unique([showId, seatId])
+  @@index([showId, state])
+}
+
+model Booking {
+  id           String        @id @default(cuid())
+  showId        String
+  customerName  String
+  customerEmail String
+  confirmationCode String    @unique
+  totalAmount   Int
+  status        BookingStatus @default(CONFIRMED)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  show          Show          @relation(fields: [showId], references: [id], onDelete: Cascade)
+  seats         BookingSeat[]
+  payment       PaymentMock?
+  ticket        Ticket?
+  showStates    ShowSeatStatus[]
+}
+
+model BookingSeat {
+  id        String   @id @default(cuid())
+  bookingId String
+  seatId    String
+  createdAt DateTime @default(now())
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  seat      Seat     @relation(fields: [seatId], references: [id], onDelete: Cascade)
+
+  @@unique([bookingId, seatId])
+}
+
+model PaymentMock {
+  id             String   @id @default(cuid())
+  bookingId      String   @unique
+  provider       String   @default("mock-gateway")
+  paymentRef     String   @unique
+  amount         Int
+  status         String
+  processedAt    DateTime @default(now())
+  booking        Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+}
+
+model Ticket {
+  id          String   @id @default(cuid())
+  bookingId   String   @unique
+  qrData      String
+  filePath    String?
+  issuedAt    DateTime @default(now())
+  booking     Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+}

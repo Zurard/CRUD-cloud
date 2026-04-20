@@ -1,26 +1,116 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #03060d;
+  --foreground: #eef4ff;
+  --muted: #94a4c8;
+  --surface: #0a1220;
+  --surface-soft: #0f1a2c;
+  --line: #1f314f;
+  --accent: #3b82f6;
+  --accent-soft: #132443;
+  --danger: #f26b7a;
+  --success: #56d29a;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono);
 }
 
 body {
-  background: var(--background);
+  background:
+    radial-gradient(circle at 14% -6%, rgba(59, 130, 246, 0.2), transparent 34%),
+    radial-gradient(circle at 84% 115%, rgba(29, 78, 216, 0.2), transparent 36%),
+    var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-plex-sans), sans-serif;
+}
+
+a {
+  color: inherit;
+}
+
+.app-shell {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 1120px;
+  padding: 1.2rem;
+}
+
+.card {
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--surface), var(--surface-soft));
+  box-shadow: inset 0 1px 0 rgba(147, 197, 253, 0.05);
+  border-radius: 14px;
+}
+
+.pill {
+  border: 1px solid var(--line);
+  background: rgba(19, 36, 67, 0.45);
+  border-radius: 999px;
+  padding: 0.22rem 0.7rem;
+  font-size: 0.74rem;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+.btn-primary {
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2563eb, var(--accent));
+  color: #eff6ff;
+  font-weight: 600;
+  padding: 0.62rem 0.9rem;
+  transition: transform 120ms ease, filter 120ms ease;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(19, 36, 67, 0.28);
+  color: var(--foreground);
+  padding: 0.62rem 0.9rem;
+}
+
+.seat {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 0.75rem;
+  line-height: 1;
+  min-height: 34px;
+  transition: transform 110ms ease, border-color 110ms ease, background-color 110ms ease;
+}
+
+.seat:hover {
+  transform: translateY(-1px);
+}
+
+.seat[data-state="AVAILABLE"] {
+  background: rgba(86, 210, 154, 0.1);
+  border-color: rgba(86, 210, 154, 0.45);
+}
+
+.seat[data-state="LOCKED"] {
+  background: rgba(59, 130, 246, 0.17);
+  border-color: rgba(96, 165, 250, 0.6);
+  color: #c8ddff;
+}
+
+.seat[data-state="BOOKED"] {
+  background: rgba(242, 107, 122, 0.12);
+  border-color: rgba(242, 107, 122, 0.5);
+  color: #deaab0;
+}
+
+.seat[data-selected="true"] {
+  background: rgba(59, 130, 246, 0.24);
+  border-color: rgba(147, 197, 253, 0.9);
 }
